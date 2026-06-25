@@ -1,0 +1,60 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:System"
+        xmlns:vm="using:DbAdoEf.ViewModels"
+        x:Class="DbAdoEf.Views.MainWindow"
+        x:DataType="vm:ContactsListViewModel"
+        Title="Управление контактами" Height="500" Width="850">
+
+    <Window.DataContext>
+        <vm:ContactsListViewModel />
+    </Window.DataContext>
+
+    <Grid RowDefinitions="Auto, Auto, *">
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="10">
+            <TextBox Text="{Binding SearchText, Mode=TwoWay}" Width="200" Watermark="Введите текст поиска..."/>
+            
+            <ComboBox SelectedItem="{Binding SelectedSort, Mode=TwoWay}" Width="130">
+                <sys:String>Name</sys:String>
+                <sys:String>Email</sys:String>
+            </ComboBox>
+            
+            <Button Command="{Binding LoadCommand}" Content="Загрузить" Classes="accent"/>
+            <Button Command="{Binding CancelLoadCommand}" Content="Отменить"/>
+            <Button Command="{Binding ClearFilterCommand}" Content="Сбросить"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Margin="10,0,10,10" Spacing="5">
+            <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center"/>
+            
+            <TextBlock Text="{Binding ErrorText}" 
+                       Foreground="Red" 
+                       FontWeight="SemiBold"
+                       IsVisible="{Binding ErrorText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            
+            <ProgressBar IsIndeterminate="True" 
+                         IsVisible="{Binding IsBusy}" 
+                         Height="4" 
+                         Margin="0,5,0,0"/>
+        </StackPanel>
+
+        <DataGrid Grid.Row="2" 
+                  ItemsSource="{Binding Contacts}" 
+                  SelectedItem="{Binding SelectedContact, Mode=TwoWay}"
+                  AutoGenerateColumns="False" 
+                  IsReadOnly="True" 
+                  GridLinesVisibility="All"
+                  BorderThickness="1" 
+                  BorderBrush="Gray"
+                  Margin="10,0,10,10">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ФИО сотрудника" Binding="{Binding FullName}" Width="2*"/>
+                <DataGridTextColumn Header="Эл. почта" Binding="{Binding Email}" Width="1.5*"/>
+                <DataGridTextColumn Header="Номер телефона" Binding="{Binding Phone}" Width="1.2*"/>
+                <DataGridTextColumn Header="Наименование отдела" Binding="{Binding DepartmentName}" Width="1.5*"/>
+                <DataGridCheckBoxColumn Header="Статус активности" Binding="{Binding IsActive}" Width="Auto"/>
+            </DataGrid.Columns>
+        </DataGrid>
+        
+    </Grid>
+</Window>
